@@ -40,14 +40,22 @@ app.use(notFound);
 app.use(errorHandler);
 
 const startServer = async () => {
-  await connectDatabase();
-  initFirebaseAdmin();
-  app.listen(PORT, () => {
-    console.log(`🚀 ClinicX AI Backend running on http://localhost:${PORT}`);
-    console.log(`📡 API: http://localhost:${PORT}/api`);
-  });
+  try {
+    await connectDatabase();
+    initFirebaseAdmin();
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 ClinicX AI Backend running on port ${PORT}`);
+      console.log(`📡 API: /api`);
+    });
+  } catch (error) {
+    console.error('❌ Server failed to start:', error);
+    process.exit(1);
+  }
 };
 
-startServer();
+startServer().catch((error) => {
+  console.error('❌ Unhandled startup error:', error);
+  process.exit(1);
+});
 
 export default app;
