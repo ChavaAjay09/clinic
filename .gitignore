@@ -14,9 +14,10 @@ build/
 .env.local
 .env.*.local
 backend/.env
-backend/.env.*
+backend/.env.local
 frontend/.env.local
-frontend/.env*
+!backend/.env.example
+!frontend/.env.local.example
 
 # Logs
 *.log
