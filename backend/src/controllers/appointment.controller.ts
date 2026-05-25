@@ -7,10 +7,9 @@ import { getPagination, buildPaginationResult } from '../utils/pagination';
 import { generateAppointmentToken } from '../utils/tokenGenerator';
 
 const getTodayRange = () => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
   return { today, tomorrow };
 };
 
@@ -79,11 +78,13 @@ export const getAppointments = asyncHandler(async (req: AuthRequest, res: Respon
   if (status) filter.status = status;
   if (doctorId) filter.doctorId = doctorId;
   if (date) {
-    const d = new Date(date as string);
-    d.setHours(0, 0, 0, 0);
-    const end = new Date(d);
-    end.setDate(end.getDate() + 1);
-    filter.appointmentDate = { $gte: d, $lt: end };
+    const parts = (date as string).split('-').map(Number);
+    if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+      const [year, month, day] = parts;
+      const start = new Date(Date.UTC(year, month - 1, day));
+      const end = new Date(Date.UTC(year, month - 1, day + 1));
+      filter.appointmentDate = { $gte: start, $lt: end };
+    }
   }
 
   const [appointments, total] = await Promise.all([

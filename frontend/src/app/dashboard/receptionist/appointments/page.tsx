@@ -23,7 +23,7 @@ export default function ReceptionistAppointmentsPage() {
   const [doctorId, setDoctorId] = useState("");
 
   const fetchData = () => {
-    appointmentApi.getAll({ date: new Date().toISOString().split("T")[0] }).then((res) => setAppointments(res.data.data || []));
+    appointmentApi.getAll({ limit: "100" }).then((res) => setAppointments(res.data.data || []));
     patientApi.getAll({ limit: "100" }).then((res) => setPatients(res.data.data || []));
     doctorApi.getAll().then((res) => setDoctors(res.data.data || []));
   };
