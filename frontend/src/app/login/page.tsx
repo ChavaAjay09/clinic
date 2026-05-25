@@ -67,7 +67,15 @@ export default function LoginPage() {
       toast.success(`Welcome back, ${user.name}!`);
       router.push(DASHBOARD_ROUTES[user.role] || "/dashboard");
     } catch (err: unknown) {
-      const apiMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string; code?: string };
+      const apiMsg = axiosErr?.response?.data?.message;
+      if (axiosErr?.code === "ERR_NETWORK" || axiosErr?.message === "Network Error") {
+        toast.error(
+          "Cannot reach API. On Vercel set NEXT_PUBLIC_API_URL=https://clinic-bzlf.onrender.com/api and redeploy. On Render set FRONTEND_URL to your Vercel URL.",
+          { duration: 10000 }
+        );
+        return;
+      }
       toast.error(apiMsg || getFirebaseErrorMessage(err), { duration: 6000 });
     } finally {
       setLoading(false);
